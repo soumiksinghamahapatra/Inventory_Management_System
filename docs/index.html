@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pro Inventory Manager — DSA Edition (Live Demo)</title>
+  <meta name="description" content="Interactive browser demo of Pro Inventory Manager (DSA Edition): HashMap, Linked List, Stack, Queue, BST, Supplier Graph, Binary Search, and QuickSort." />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='85'>📦</text></svg>" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Auth Overlay -->
+  <div id="auth-screen" class="auth-screen" aria-label="Sign in">
+    <div class="auth-card">
+      <div class="auth-brand">
+        <span class="auth-logo" aria-hidden="true">📦</span>
+        <div>
+          <h1>Pro Inventory Manager</h1>
+          <p class="auth-subtitle">DSA Edition &middot; Interactive Browser Demo</p>
+        </div>
+      </div>
+
+      <div class="auth-tabs" role="tablist">
+        <button id="tab-login" class="auth-tab active" role="tab" aria-selected="true" type="button">Login</button>
+        <button id="tab-register" class="auth-tab" role="tab" aria-selected="false" type="button">Register</button>
+      </div>
+
+      <form id="login-form" class="auth-form" autocomplete="off">
+        <div class="field">
+          <label for="login-username">Username</label>
+          <input id="login-username" type="text" placeholder="Enter username" value="admin" required />
+        </div>
+        <div class="field">
+          <label for="login-password">Password</label>
+          <input id="login-password" type="password" placeholder="Enter password" value="admin" required />
+        </div>
+        <div id="login-error" class="form-error hidden" role="alert"></div>
+        <button type="submit" class="btn btn-primary btn-block">Login</button>
+
+        <div class="demo-divider"><span>Quick Demo Access</span></div>
+        <div class="demo-buttons">
+          <button id="btn-demo-admin" type="button" class="btn btn-mauve btn-sm">Admin (admin / admin)</button>
+          <button id="btn-demo-user" type="button" class="btn btn-ghost btn-sm">Standard User (Read-Only)</button>
+        </div>
+      </form>
+
+      <form id="register-form" class="auth-form hidden" autocomplete="off">
+        <div class="field">
+          <label for="reg-username">Choose Username</label>
+          <input id="reg-username" type="text" placeholder="e.g. alex" required />
+        </div>
+        <div class="field">
+          <label for="reg-password">Choose Password</label>
+          <input id="reg-password" type="password" placeholder="Choose a password" required />
+        </div>
+        <div id="reg-error" class="form-error hidden" role="alert"></div>
+        <div id="reg-success" class="form-success hidden" role="status"></div>
+        <button type="submit" class="btn btn-primary btn-block">Create Account</button>
+      </form>
+
+      <p class="auth-note">
+        Runs 100% in your browser with seeded data &amp; <code>localStorage</code>.
+        Desktop Python/PyQt6 source lives on
+        <a href="https://github.com/soumiksinghamahapatra/Inventory_Management_System" target="_blank" rel="noopener noreferrer">GitHub</a>.
+      </p>
+    </div>
+  </div>
+
+  <!-- Main App Shell -->
+  <div id="app-shell" class="app-shell hidden">
+    <!-- Mobile Header -->
+    <header class="mobile-header">
+      <button id="mobile-menu-btn" class="icon-btn" type="button" aria-label="Toggle navigation">&#9776;</button>
+      <span class="mobile-title">Pro Inventory Manager</span>
+      <span id="mobile-role-badge" class="badge badge-blue">ADMIN</span>
+    </header>
+
+    <div id="sidebar-backdrop" class="sidebar-backdrop hidden"></div>
+
+    <!-- Sidebar -->
+    <aside id="sidebar" class="sidebar" aria-label="Main navigation">
+      <div class="sidebar-brand">
+        <span class="brand-icon" aria-hidden="true">📦</span>
+        <div>
+          <div class="brand-name">Inventory Pro</div>
+          <div class="brand-tag">DSA Edition</div>
+        </div>
+      </div>
+
+      <div class="sidebar-user">
+        <div class="user-avatar" id="user-avatar">A</div>
+        <div class="user-meta">
+          <div id="sidebar-username" class="user-name">admin</div>
+          <span id="sidebar-role-badge" class="badge badge-blue">ADMIN</span>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav">
+        <button class="nav-btn active" data-view="dashboard" type="button">
+          <span class="nav-icon" aria-hidden="true">📊</span> Dashboard
+        </button>
+        <button class="nav-btn" data-view="inventory" type="button">
+          <span class="nav-icon" aria-hidden="true">📦</span> Inventory Mgmt
+        </button>
+        <button class="nav-btn" data-view="orders" type="button">
+          <span class="nav-icon" aria-hidden="true">🛒</span> Orders &amp; Restock
+          <span id="nav-queue-count" class="nav-pill hidden">0</span>
+        </button>
+        <button class="nav-btn" data-view="reports" type="button">
+          <span class="nav-icon" aria-hidden="true">📈</span> Data &amp; Reports
+        </button>
+        <button class="nav-btn" data-view="visualizer" type="button">
+          <span class="nav-icon" aria-hidden="true">🧠</span> DSA Visualizer
+        </button>
+        <button id="nav-users" class="nav-btn admin-only" data-view="users" type="button">
+          <span class="nav-icon" aria-hidden="true">👥</span> User Management
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <button id="btn-reset-demo" class="sidebar-action" type="button" title="Restore the 15 default seeded items">
+          🔄 Reset Demo Data
+        </button>
+        <button id="btn-logout" class="sidebar-action danger" type="button">
+          🚪 Sign Out
+        </button>
+        <a class="sidebar-link" href="https://github.com/soumiksinghamahapatra/Inventory_Management_System" target="_blank" rel="noopener noreferrer">
+          View Desktop Source (PyQt6) &rarr;
+        </a>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+      <!-- Dashboard View -->
+      <section id="view-dashboard" class="view active">
+        <div class="view-header">
+          <div>
+            <h2>Overview Dashboard</h2>
+            <p class="view-subtitle">Real-time stock metrics synchronized across all in-memory data structures.</p>
+          </div>
+          <div class="header-actions">
+            <select id="dashboard-chart-type" class="control" aria-label="Chart type">
+              <option value="bar">Bar Chart</option>
+              <option value="donut">Donut Chart</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="stats-grid">
+          <div class="card stat-card">
+            <div class="stat-title">Total Unique Items</div>
+            <div id="stat-total-items" class="stat-value">0</div>
+            <div class="stat-foot">HashMap O(1) entries</div>
+          </div>
+          <div class="card stat-card">
+            <div class="stat-title">Total Stock Units</div>
+            <div id="stat-total-stock" class="stat-value">0</div>
+            <div class="stat-foot">Across all categories</div>
+          </div>
+          <div class="card stat-card">
+            <div class="stat-title">Low Stock Alerts</div>
+            <div id="stat-low-stock" class="stat-value" data-alert="false">0</div>
+            <div class="stat-foot">Threshold: &le; 10 units</div>
+          </div>
+          <div class="card stat-card">
+            <div class="stat-title">Inventory Value</div>
+            <div id="stat-total-value" class="stat-value stat-green">&#8377;0</div>
+            <div class="stat-foot">Stock &times; Unit Price</div>
+          </div>
+        </div>
+
+        <div class="dashboard-grid">
+          <div class="card chart-card">
+            <div class="card-header">
+              <h3 id="dashboard-chart-title">Stock Available by Category</h3>
+              <span class="badge badge-mauve">Top 4 + Others</span>
+            </div>
+            <div id="dashboard-chart" class="chart-stage"></div>
+          </div>
+
+          <div class="card alerts-card">
+            <div class="card-header">
+              <h3>Low Stock Watchlist</h3>
+              <span id="watchlist-count" class="badge badge-red">0 alerts</span>
+            </div>
+            <div id="dashboard-watchlist" class="watchlist"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h3>Live Data Structure Footprint</h3>
+            <button type="button" class="btn btn-ghost btn-sm" data-goto="visualizer">Open DSA Visualizer &rarr;</button>
+          </div>
+          <div id="dsa-footprint" class="footprint-grid"></div>
+        </div>
+      </section>
+
+      <!-- Inventory View -->
+      <section id="view-inventory" class="view">
+        <div class="view-header">
+          <div>
+            <h2>Inventory Management</h2>
+            <p class="view-subtitle">Exact numeric IDs run <strong>Binary Search</strong> O(log n); sorting runs <strong>QuickSort</strong> O(n log n).</p>
+          </div>
+          <div class="header-actions admin-only">
+            <button id="btn-add-item" class="btn btn-primary" type="button">➕ New Item</button>
+            <button id="btn-undo" class="btn btn-ghost" type="button">
+              ↩️ Undo Stack <span id="undo-count" class="inline-pill">0</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="card toolbar-card">
+          <input id="inv-search" class="control search-input" type="search" placeholder="Search exact ID (e.g. 104 for Binary Search) or name / category..." />
+          <select id="inv-sort" class="control" aria-label="Sort or filter inventory">
+            <option value="id">Sort: ID (QuickSort)</option>
+            <option value="price">Sort: Price (QuickSort)</option>
+            <option value="stock">Sort: Stock (QuickSort)</option>
+            <option value="low">Filter: Low Stock Alerts (&le; 10)</option>
+          </select>
+        </div>
+
+        <div id="algo-trace" class="trace-banner hidden" role="status"></div>
+
+        <div class="card table-card">
+          <div class="table-wrap">
+            <table id="inv-table">
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Name</th>
+                  <th>Stock</th>
+                  <th>Price</th>
+                  <th>Category</th>
+                  <th>Supplier</th>
+                  <th class="admin-only">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="inv-tbody"></tbody>
+            </table>
+          </div>
+          <div class="table-legend admin-only">
+            <span class="legend-dot green"></span> Quick Restock (+ Stock) &nbsp;&middot;&nbsp;
+            <span class="legend-dot blue"></span> Edit Details &nbsp;&middot;&nbsp;
+            <span class="legend-dot red"></span> Delete Item (pushed to Undo Stack)
+          </div>
+        </div>
+      </section>
+
+      <!-- Orders View -->
+      <section id="view-orders" class="view">
+        <div class="view-header">
+          <div>
+            <h2>Order Processing (FIFO Queue)</h2>
+            <p class="view-subtitle">Pending Restock (<code>IN</code>) and Sale (<code>OUT</code>) requests dequeue strictly First-In, First-Out into a <strong>Linked List</strong> history log.</p>
+          </div>
+        </div>
+
+        <div class="card">
+          <form id="order-form" class="order-form">
+            <div class="field grow">
+              <label for="order-item">Item</label>
+              <select id="order-item" class="control"></select>
+            </div>
+            <div class="field">
+              <label for="order-type">Type</label>
+              <select id="order-type" class="control">
+                <option value="IN">IN (Restock)</option>
+                <option value="OUT">OUT (Sale)</option>
+              </select>
+            </div>
+            <div class="field small">
+              <label for="order-qty">Quantity</label>
+              <input id="order-qty" class="control" type="number" min="1" max="9999" value="5" required />
+            </div>
+            <div class="field action-field">
+              <label>&nbsp;</label>
+              <button type="submit" class="btn btn-primary">📥 Enqueue Order</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div class="queue-heading">
+              <h3>Pending FIFO Queue</h3>
+              <span id="queue-status" class="badge badge-peach">0 pending</span>
+            </div>
+            <button id="btn-process-queue" class="btn btn-green" type="button">⚙️ Process Queue (FIFO)</button>
+          </div>
+          <div id="queue-strip" class="queue-strip"></div>
+        </div>
+
+        <div class="card table-card">
+          <div class="card-header">
+            <h3>Order History (Linked List Traversal)</h3>
+            <span id="history-count" class="badge badge-blue">0 nodes</span>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Order ID</th>
+                  <th>Item ID</th>
+                  <th>Item Name</th>
+                  <th>Operation</th>
+                  <th>Resp. User</th>
+                  <th>Timestamp</th>
+                </tr>
+              </thead>
+              <tbody id="orders-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- Reports View -->
+      <section id="view-reports" class="view">
+        <div class="view-header">
+          <div>
+            <h2>Reports &amp; Analytics</h2>
+            <p class="view-subtitle">Inspect Supplier Graph edges, BST price-ordered reads, and export your full inventory to CSV.</p>
+          </div>
+          <button id="btn-export-csv" class="btn btn-mauve" type="button">📥 Export Inventory CSV</button>
+        </div>
+
+        <div id="reports-alert-banner" class="alert-banner hidden"></div>
+
+        <div class="reports-grid">
+          <div class="card table-card">
+            <div class="card-header">
+              <h3>Supplier Graph Connectivity</h3>
+              <span class="badge badge-teal">Adjacency List</span>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Supplier Node</th>
+                    <th>Connected Item IDs (Edges)</th>
+                  </tr>
+                </thead>
+                <tbody id="supplier-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card table-card">
+            <div class="card-header">
+              <h3>Price BST In-Order Traversal</h3>
+              <span class="badge badge-mauve">Sorted Low &rarr; High</span>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Price Key</th>
+                    <th>Item ID</th>
+                    <th>Item Name</th>
+                  </tr>
+                </thead>
+                <tbody id="bst-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- DSA Visualizer View -->
+      <section id="view-visualizer" class="view">
+        <div class="view-header">
+          <div>
+            <h2>Live DSA Visualizer</h2>
+            <p class="view-subtitle">Every inventory edit, order, or undo updates these six structures directly.</p>
+          </div>
+        </div>
+
+        <div class="viz-grid">
+          <div class="card viz-wide">
+            <div class="card-header">
+              <h3>Binary Search Tree (Price Key)</h3>
+              <form id="bst-search-form" class="inline-form">
+                <input id="bst-search-input" class="control control-sm" type="number" step="any" placeholder="Search price (e.g. 4200)" />
+                <button class="btn btn-primary btn-sm" type="submit">Trace BST Search</button>
+              </form>
+            </div>
+            <div id="bst-search-result" class="trace-banner hidden"></div>
+            <div id="bst-svg-wrap" class="svg-wrap"></div>
+          </div>
+
+          <div class="card viz-wide">
+            <div class="card-header">
+              <h3>Supplier &ndash; Item Graph</h3>
+              <span class="badge badge-teal">Click a supplier to highlight edges</span>
+            </div>
+            <div id="graph-chips" class="chip-row"></div>
+            <div id="graph-svg-wrap" class="svg-wrap"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h3>HashMap O(1) Lookup</h3>
+              <span class="badge badge-blue">inventory_dict</span>
+            </div>
+            <form id="hashmap-form" class="inline-form">
+              <input id="hashmap-input" class="control control-sm" type="number" placeholder="Item ID (e.g. 106)" />
+              <button class="btn btn-primary btn-sm" type="submit">Lookup</button>
+            </form>
+            <div id="hashmap-result" class="lookup-result">Enter an Item ID to perform an O(1) dictionary lookup.</div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h3>Undo Stack (LIFO)</h3>
+              <span id="viz-stack-size" class="badge badge-mauve">0 items</span>
+            </div>
+            <div id="viz-stack" class="stack-tower"></div>
+          </div>
+
+          <div class="card viz-wide">
+            <div class="card-header">
+              <h3>Order History Linked List</h3>
+              <span id="viz-ll-size" class="badge badge-green">0 nodes</span>
+            </div>
+            <div id="viz-linked-list" class="ll-chain"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Users View (Admin Only) -->
+      <section id="view-users" class="view admin-only">
+        <div class="view-header">
+          <div>
+            <h2 class="text-red">System User Management</h2>
+            <p class="view-subtitle">Audit standard user registrations, promote with admin password verification, or disable accounts.</p>
+          </div>
+        </div>
+
+        <div class="card table-card">
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>User ID</th>
+                  <th>Username</th>
+                  <th>Role</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="users-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Modal -->
+  <div id="modal-overlay" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="modal-title">Modal</h3>
+        <button id="modal-close" class="icon-btn" type="button" aria-label="Close modal">&times;</button>
+      </div>
+      <div id="modal-body" class="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <script src="dsa.js"></script>
+  <script src="store.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

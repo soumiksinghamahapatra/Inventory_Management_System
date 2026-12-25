@@ -1,5 +1,8 @@
 # Pro Inventory Manager (DSA Edition)
 
+> **Live Interactive Browser Demo:** https://soumiksinghamahapatra.github.io/Inventory_Management_System/  
+> Runs the same Data Structures & Algorithms directly in the browser (`docs/`) with seeded data and `localStorage` — no install required.
+
 A full-fledged, modern Inventory Management System built in Python, showcasing robust Data Structures and Algorithms (DSA) combined with a sleek PyQt6 Dark Mode interface.
 
 ## Core Data Structures & Algorithms Implemented
